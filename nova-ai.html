@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nova — IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #7C5CBF;
+    --accent-dark: #6447A8;
+    --accent-light: #EDE8FA;
+    --accent-text: #3D2B80;
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F7F6F3;
+    --bg-tertiary: #F0EEE9;
+    --text-primary: #1A1A18;
+    --text-secondary: #5C5B57;
+    --text-tertiary: #9B9A96;
+    --border: rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.13);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font: 'Geist', -apple-system, sans-serif;
+  }
+
+  html, body { height: 100%; font-family: var(--font); background: var(--bg-tertiary); color: var(--text-primary); }
+
+  /* Layout */
+  #app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 240px; min-width: 240px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 14px 10px;
+    gap: 3px;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 10px 18px;
+    font-size: 16px; font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .logo-icon {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 15px; height: 15px; }
+
+  .new-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px; font-family: var(--font); cursor: pointer;
+    transition: all 0.12s;
+    margin-bottom: 6px;
+  }
+  .new-btn:hover { background: var(--bg-primary); color: var(--text-primary); }
+
+  .section-label {
+    font-size: 11px; color: var(--text-tertiary);
+    padding: 10px 11px 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .chat-item {
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--text-secondary);
+    cursor: pointer; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    transition: all 0.1s;
+  }
+  .chat-item:hover { background: var(--bg-primary); color: var(--text-primary); }
+  .chat-item.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 500; }
+
+  /* Sidebar bottom */
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 10px 11px 4px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--accent-text);
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; color: var(--text-secondary); }
+
+  /* ── Main ── */
+  #main { flex: 1; display: flex; flex-direction: column; background: var(--bg-primary); min-width: 0; }
+
+  /* Topbar */
+  #topbar {
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #topbar .title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  #model-tag {
+    font-size: 12px; color: var(--text-tertiary);
+    padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .model-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* Messages */
+  #messages {
+    flex: 1; overflow-y: auto;
+    padding: 24px 20px;
+    display: flex; flex-direction: column; gap: 22px;
+    scroll-behavior: smooth;
+  }
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 4px; }
+
+  /* Empty state */
+  #empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px; text-align: center;
+  }
+  .empty-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .empty-title { font-size: 18px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.3px; }
+  .empty-sub { font-size: 14px; color: var(--text-tertiary); margin-top: 2px; }
+
+  .suggestions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-top: 18px;
+  }
+  .sug-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-md);
+    background: var(--bg-secondary);
+    font-size: 13px; color: var(--text-secondary);
+    cursor: pointer; font-family: var(--font);
+    transition: all 0.12s;
+  }
+  .sug-btn:hover { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent); }
+
+  /* Message rows */
+  .msg-row { display: flex; gap: 11px; align-items: flex-start; animation: fadeUp 0.2s ease; }
+  .msg-row.user { flex-direction: row-reverse; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .av {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0; margin-top: 2px;
+  }
+  .av.ai { background: var(--accent); color: white; border-radius: 8px; font-size: 13px; }
+  .av.user { background: var(--accent-light); color: var(--accent-text); }
+
+  .bubble {
+    max-width: 72%; padding: 10px 14px;
+    font-size: 14px; line-height: 1.65;
+    color: var(--text-primary); white-space: pre-wrap;
+  }
+  .bubble.ai {
+    background: var(--bg-secondary);
+    border-radius: 0 14px 14px 14px;
+    border: 1px solid var(--border);
+  }
+  .bubble.user {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    border-radius: 14px 0 14px 14px;
+  }
+
+  /* Typing */
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 2px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); animation: pulse 1.3s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.25;transform:scale(0.85)} 40%{opacity:1;transform:scale(1)} }
+
+  /* Input */
+  #input-area { padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+
+  #input-wrap {
+    display: flex; align-items: flex-end; gap: 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-md);
+    border-radius: 16px;
+    padding: 9px 9px 9px 16px;
+    transition: border-color 0.15s;
+  }
+  #input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,191,0.1); }
+
+  #msg-input {
+    flex: 1; border: none; background: transparent;
+    font-size: 14px; color: var(--text-primary);
+    resize: none; outline: none; font-family: var(--font);
+    line-height: 1.55; max-height: 130px; min-height: 24px;
+  }
+  #msg-input::placeholder { color: var(--text-tertiary); }
+
+  #send {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: none; background: var(--accent); color: white;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background 0.12s, transform 0.1s;
+  }
+  #send:hover { background: var(--accent-dark); }
+  #send:active { transform: scale(0.93); }
+  #send:disabled { background: var(--border-md); cursor: not-allowed; }
+
+  #footer-note { font-size: 11.5px; color: var(--text-tertiary); text-align: center; padding-top: 8px; }
+
+  /* API key modal */
+  #key-modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-card {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: 28px 28px 24px;
+    width: 360px; max-width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .modal-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: -6px; }
+  .modal-card input {
+    padding: 10px 13px;
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-family: var(--font);
+    color: var(--text-primary); outline: none;
+    background: var(--bg-secondary);
+    transition: border-color 0.12s;
+  }
+  .modal-card input:focus { border-color: var(--accent); }
+  .modal-card button {
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    border: none; background: var(--accent);
+    color: white; font-size: 14px; font-weight: 500;
+    font-family: var(--font); cursor: pointer;
+    transition: background 0.12s;
+  }
+  .modal-card button:hover { background: var(--accent-dark); }
+  .key-link { font-size: 12px; color: var(--accent); text-align: center; cursor: pointer; }
+  .key-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- API Key Modal -->
+<div id="key-modal">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div style="width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="white"/></svg>
+      </div>
+      <span class="modal-title">Bem-vindo ao Nova</span>
+    </div>
+    <p class="modal-sub">Para começar, insira sua chave de API da Anthropic. Ela fica salva só no seu navegador.</p>
+    <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+    <button onclick="saveKey()">Entrar</button>
+    <p class="key-link" onclick="window.open('https://console.anthropic.com/account/keys','_blank')">Não tem chave? Criar em console.anthropic.com →</p>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app">
+  <div id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="white"/></svg>
+      </div>
+      Nova
+    </div>
+
+    <button class="new-btn" onclick="newChat()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Novo chat
+    </button>
+
+    <div class="section-label">Hoje</div>
+    <div class="chat-item active" id="active-item">Nova conversa</div>
+
+    <div class="section-label" style="margin-top:6px;">Ontem</div>
+    <div class="chat-item">Como criar um site?</div>
+    <div class="chat-item">Resumo de livro</div>
+    <div class="chat-item">Dicas de produtividade</div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">U</div>
+      <span class="user-name">Usuário</span>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <span class="title">Nova</span>
+      <div id="model-tag">
+        <div class="model-dot"></div>
+        nova-1.0
+      </div>
+    </div>
+
+    <div id="messages">
+      <div id="empty">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="white"/></svg>
+        </div>
+        <p class="empty-title">Como posso ajudar?</p>
+        <p class="empty-sub">Pergunte qualquer coisa — estou aqui pra isso.</p>
+        <div class="suggestions">
+          <button class="sug-btn" onclick="quick(this)">Escreva um poema</button>
+          <button class="sug-btn" onclick="quick(this)">Explique machine learning</button>
+          <button class="sug-btn" onclick="quick(this)">Crie uma receita rápida</button>
+          <button class="sug-btn" onclick="quick(this)">Me dê ideias de negócio</button>
+          <button class="sug-btn" onclick="quick(this)">Traduza para o inglês</button>
+          <button class="sug-btn" onclick="quick(this)">Revise meu texto</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="input-area">
+      <div id="input-wrap">
+        <textarea id="msg-input" placeholder="Envie uma mensagem..." rows="1"></textarea>
+        <button id="send" onclick="send()">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 8L3 3V7.2L10 8L3 8.8V13Z" fill="white"/></svg>
+        </button>
+      </div>
+      <p id="footer-note">Nova IA · Alimentado por Anthropic</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let apiKey = localStorage.getItem('nova_key') || '';
+  let messages = [];
+  let loading = false;
+  let firstMsg = true;
+
+  const ta = document.getElementById('msg-input');
+  const msgs = document.getElementById('messages');
+  const sendBtn = document.getElementById('send');
+  const empty = document.getElementById('empty');
+  const activeItem = document.getElementById('active-item');
+
+  if (apiKey) document.getElementById('key-modal').style.display = 'none';
+
+  function saveKey() {
+    const v = document.getElementById('api-key-input').value.trim();
+    if (!v.startsWith('sk-')) { alert('Chave inválida. Deve começar com sk-'); return; }
+    apiKey = v;
+    localStorage.setItem('nova_key', v);
+    document.getElementById('key-modal').style.display = 'none';
+  }
+
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 130) + 'px';
+  });
+
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  function quick(btn) { ta.value = btn.textContent; send(); }
+
+  function newChat() {
+    messages = [];
+    msgs.innerHTML = '';
+    msgs.appendChild(empty);
+    empty.style.display = 'flex';
+    firstMsg = true;
+    activeItem.textContent = 'Nova conversa';
+  }
+
+  function addMsg(role, text, typing = false) {
+    if (firstMsg && role === 'user') {
+      empty.style.display = 'none';
+      firstMsg = false;
+      activeItem.textContent = text.slice(0, 30) + (text.length > 30 ? '...' : '');
+    }
+
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + role;
+
+    const av = document.createElement('div');
+    av.className = 'av ' + (role === 'assistant' ? 'ai' : 'user');
+    av.innerHTML = role === 'assistant'
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="white"/></svg>'
+      : 'U';
+
+    const bub = document.createElement('div');
+    bub.className = 'bubble ' + (role === 'assistant' ? 'ai' : 'user');
+
+    if (typing) {
+      bub.innerHTML = '<div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+      row.id = 'typing';
+    } else {
+      bub.textContent = text;
+    }
+
+    row.appendChild(av);
+    row.appendChild(bub);
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+    return bub;
+  }
+
+  async function send() {
+    const text = ta.value.trim();
+    if (!text || loading) return;
+
+    loading = true;
+    sendBtn.disabled = true;
+    ta.value = '';
+    ta.style.height = 'auto';
+
+    addMsg('user', text);
+    messages.push({ role: 'user', content: text });
+    addMsg('assistant', '', true);
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1500,
+          system: 'Você é Nova, uma IA assistente inteligente, amigável e direta. Responda sempre em português brasileiro de forma clara e útil. Não mencione Claude ou Anthropic; você é a Nova.',
+          messages
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error.message);
+
+      const reply = data.content?.[0]?.text || 'Desculpe, não consegui gerar uma resposta.';
+      const typingRow = document.getElementById('typing');
+      if (typingRow) {
+        typingRow.querySelector('.bubble').textContent = reply;
+        typingRow.removeAttribute('id');
+      }
+      messages.push({ role: 'assistant', content: reply });
+
+    } catch (err) {
+      const typingRow = document.getElementById('typing');
+      if (typingRow) {
+        typingRow.querySelector('.bubble').textContent = '⚠️ Erro: ' + (err.message || 'Tente novamente.');
+        typingRow.removeAttribute('id');
+      }
+    }
+
+    loading = false;
+    sendBtn.disabled = false;
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+</script>
+</body>
+</html>
